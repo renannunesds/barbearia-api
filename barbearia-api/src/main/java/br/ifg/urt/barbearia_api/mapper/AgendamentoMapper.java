@@ -13,12 +13,14 @@ public interface AgendamentoMapper {
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "cliente", ignore = true)
     @Mapping(target = "barbeiro", ignore = true)
-    @Mapping(target = "servico", ignore = true)
+    @Mapping(target = "servicos", ignore = true)
     @Mapping(target = "pagamento", ignore = true)
     Agendamento requestToEntity(AgendamentoRequestDTO dto);
 
     @Mapping(source = "cliente.nome", target = "nomeCliente")
     @Mapping(source = "barbeiro.nome", target = "nomeBarbeiro")
-    @Mapping(source = "servico.nome", target = "nomeServico")
+    @Mapping(target = "nomesServicos", expression = "java(entity.getServicos().stream().map(s -> s.getNome()).toList())")
+    @Mapping(target = "valorTotal", expression = "java(entity.getServicos().stream().map(s -> s.getValor()).reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add))")
+    @Mapping(target = "statusPagamento", expression = "java(entity.getPagamento() != null ? entity.getPagamento().getStatus() : br.ifg.urt.barbearia_api.model.StatusPagamento.PENDENTE)")
     AgendamentoResponseDTO entityToResponse(Agendamento entity);
 }

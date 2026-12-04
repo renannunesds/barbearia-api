@@ -1,11 +1,13 @@
 package br.ifg.urt.barbearia_api.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import io.swagger.v3.oas.annotations.media.Schema; // <--- NOVO IMPORT
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.FutureOrPresent;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 
 public record AgendamentoRequestDTO(
 
@@ -24,8 +26,8 @@ public record AgendamentoRequestDTO(
         @NotNull(message = "O ID do barbeiro é obrigatório")
         Long idBarbeiro,
 
-        @NotNull(message = "O ID do serviço é obrigatório")
-        Long idServico
+        @NotEmpty(message = "Pelo menos um serviço deve ser selecionado")
+        List<Long> idsServicos
 
 ) {
 }

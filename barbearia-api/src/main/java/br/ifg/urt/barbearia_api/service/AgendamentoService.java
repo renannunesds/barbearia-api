@@ -8,7 +8,7 @@ import br.ifg.urt.barbearia_api.model.Agendamento;
 import br.ifg.urt.barbearia_api.model.Barbeiro;
 import br.ifg.urt.barbearia_api.model.Cliente;
 import br.ifg.urt.barbearia_api.model.Servico;
-import br.ifg.urt.barbearia_api.model.StatusAgendamento; // Import do Enum
+import br.ifg.urt.barbearia_api.model.StatusAgendamento;
 import br.ifg.urt.barbearia_api.repository.AgendamentoRepository;
 import br.ifg.urt.barbearia_api.repository.BarbeiroRepository;
 import br.ifg.urt.barbearia_api.repository.ClienteRepository;
@@ -17,6 +17,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 public class AgendamentoService {
@@ -43,7 +45,11 @@ public class AgendamentoService {
     public AgendamentoResponseDTO criarAgendamento(AgendamentoRequestDTO dto) {
         Barbeiro barbeiro = barbeiroRepository.findByIdOrThrow(dto.idBarbeiro());
         Cliente cliente = clienteRepository.findByIdOrThrow(dto.idCliente());
-        Servico servico = servicoRepository.findByIdOrThrow(dto.idServico());
+        List<Servico> servicos = servicoRepository.findAllById(dto.idsServicos());
+
+        if (servicos.isEmpty()) {
+            throw new AgendamentoInvalidoException("Nenhum serviço válido foi encontrado!");
+        }
 
         boolean barbeiroOcupado = agendamentoRepository.existsByBarbeiroAndDataAndHorario(
                 barbeiro, dto.data(), dto.horario());
@@ -55,8 +61,7 @@ public class AgendamentoService {
         Agendamento agendamento = agendamentoMapper.requestToEntity(dto);
         agendamento.setBarbeiro(barbeiro);
         agendamento.setCliente(cliente);
-        agendamento.setServico(servico);
-        // Utilizando o Enum em vez da String
+        agendamento.setServicos(servicos);
         agendamento.setStatus(StatusAgendamento.AGENDADO);
 
         Agendamento salvo = agendamentoRepository.save(agendamento);

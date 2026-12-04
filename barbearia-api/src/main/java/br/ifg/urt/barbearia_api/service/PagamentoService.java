@@ -7,6 +7,7 @@ import br.ifg.urt.barbearia_api.mapper.PagamentoMapper;
 import br.ifg.urt.barbearia_api.model.Agendamento;
 import br.ifg.urt.barbearia_api.model.Pagamento;
 import br.ifg.urt.barbearia_api.model.StatusAgendamento;
+import br.ifg.urt.barbearia_api.model.StatusPagamento;
 import br.ifg.urt.barbearia_api.repository.AgendamentoRepository;
 import br.ifg.urt.barbearia_api.repository.PagamentoRepository;
 import org.springframework.data.domain.Page;
@@ -37,14 +38,23 @@ public class PagamentoService {
             throw new PagamentoRecusadoException("Não é possível processar o pagamento de um agendamento cancelado!");
         }
 
-        agendamento.setStatus(StatusAgendamento.CONCLUIDO);
-        agendamentoRepository.save(agendamento);
+        Pagamento pagamento = agendamento.getPagamento();
+        if (pagamento == null) {
+            pagamento = pagamentoMapper.requestToEntity(dto);
+            pagamento.setAgendamento(agendamento);
+        } else {
+            pagamento.setFormaPagamento(dto.formaPagamento());
+            pagamento.setValorTotal(dto.valorTotal());
+            pagamento.setDataPagamento(dto.dataPagamento());
+        }
 
-        Pagamento pagamento = pagamentoMapper.requestToEntity(dto);
+        boolean isDinheiro = "DINHEIRO".equalsIgnoreCase(dto.formaPagamento());
 
-        pagamento.setAgendamento(agendamento);
-
-        pagamento.confirmarPagamento();
+        if (isDinheiro) {
+            pagamento.setStatus(StatusPagamento.PENDENTE);
+        } else {
+            pagamento.confirmarPagamento();
+        }
 
         Pagamento salvo = pagamentoRepository.save(pagamento);
         return pagamentoMapper.entityToResponse(salvo);

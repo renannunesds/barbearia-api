@@ -16,7 +16,7 @@ import java.util.Optional;
 public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> {
 
     @Override
-    @EntityGraph(attributePaths = {"barbeiro", "cliente", "servico"})
+    @EntityGraph(attributePaths = {"barbeiro", "cliente", "servicos"})
     Optional<Agendamento> findById(Long id);
 
     default Agendamento findByIdOrThrow(Long id) {

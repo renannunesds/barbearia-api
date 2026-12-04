@@ -1,9 +1,12 @@
 package br.ifg.urt.barbearia_api.dto.response;
 
 import br.ifg.urt.barbearia_api.model.StatusAgendamento;
+import br.ifg.urt.barbearia_api.model.StatusPagamento;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 
 @Schema(description = "Representação de saída dos dados de um agendamento")
 public record AgendamentoResponseDTO(
@@ -26,6 +29,12 @@ public record AgendamentoResponseDTO(
         @Schema(description = "Nome do barbeiro responsável pelo atendimento", example = "Marcos")
         String nomeBarbeiro,
 
-        @Schema(description = "Nome do serviço a ser executado", example = "Corte Degradê")
-        String nomeServico
+        @Schema(description = "Lista de serviços a serem executados", example = "[\"Corte Degradê\", \"Sobrancelha\"]")
+        List<String> nomesServicos,
+
+        @Schema(description = "Valor total dos serviços", example = "45.00")
+        BigDecimal valorTotal,
+
+        @Schema(description = "Status do pagamento do agendamento", example = "PAGO")
+        StatusPagamento statusPagamento
 ) {}
